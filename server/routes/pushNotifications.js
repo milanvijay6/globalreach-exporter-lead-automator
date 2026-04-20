@@ -24,7 +24,8 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Token and platform are required' });
     }
 
-    const currentUserId = userId || req.userId || req.headers['x-user-id'] || null;
+    // 🛡️ Sentinel: Prevent IDOR by prioritizing authenticated context over user input
+    const currentUserId = req.userId || req.headers['x-user-id'] || userId || null;
 
     // Check if token already exists
     const query = new Parse.Query(DeviceToken);
