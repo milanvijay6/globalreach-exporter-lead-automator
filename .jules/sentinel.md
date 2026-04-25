@@ -1,9 +1,4 @@
-# Sentinel Security Journal
-
-## 2024-05-22 - Unprotected Sensitive Routes & NoSQL Injection
-**Vulnerability:** The `/api/leads` endpoint was completely public (missing authentication) and susceptible to NoSQL injection via `req.query` (nested objects parsed by Express/qs).
-**Learning:** `express.urlencoded({ extended: true })` and `req.query` allow nested objects by default. Passing these directly to MongoDB/Parse queries (`query.status = req.query.status`) allows attackers to inject operators like `{ $ne: null }`. Also, non-blocking `authenticateUser` middleware does not prevent access if auth fails or is missing.
-**Prevention:**
-1. Always use a blocking `requireAuth` middleware for sensitive routes.
-2. Sanitize `req.query` parameters to ensure they are primitives (strings/numbers) before passing to DB queries.
-3. Use `typeof` checks to reject object inputs for fields expected to be scalars.
+## 2025-05-18 - XSS via Express Query Parameter Type Juggling
+**Vulnerability:** Reflected Cross-Site Scripting (XSS) in `server/routes/oauth.js` and a potential bypass of `escapeHtml` validation.
+**Learning:** Initially, an `escapeHtml` function was added that checked `if (typeof unsafe !== 'string') return unsafe;`. This check was bypassable because Express can parse multiple query parameters with the same name into an Array (e.g., `?error=1&error=<script>alert(1)</script>`). When passed to the view, an array bypasses the string check but gets implicitly cast to a string via `.toString()` (joined by commas), executing the XSS payload.
+**Prevention:** Always coerce untrusted input to a string (`String(unsafe)`) before performing regex-based HTML escaping, rather than simply returning non-strings unaltered.
