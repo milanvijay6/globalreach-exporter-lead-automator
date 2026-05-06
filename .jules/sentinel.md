@@ -7,3 +7,7 @@
 1. Always use a blocking `requireAuth` middleware for sensitive routes.
 2. Sanitize `req.query` parameters to ensure they are primitives (strings/numbers) before passing to DB queries.
 3. Use `typeof` checks to reject object inputs for fields expected to be scalars.
+## 2026-05-06 - [Syntax Error / DoS in Webhooks]
+**Vulnerability:** A duplicate variable declaration (`appSecret`) and redundant code block from a previous patch resulted in a `SyntaxError: Identifier 'appSecret' has already been declared` in `server/routes/webhooks.js`. This prevented the file from being parsed and loaded by Node.js, effectively causing a Denial of Service for webhook endpoints.
+**Learning:** Duplicate variable declarations in the same scope cause fatal syntax errors in Node.js, taking down routes during startup. This highlights the importance of checking syntax (e.g., using `node -c`) after applying patches to ensure server functionality is not broken.
+**Prevention:** Always verify file syntax (`node -c <filename>`) after editing, especially when resolving merge conflicts, patching duplicate variables, or performing text replacements.
