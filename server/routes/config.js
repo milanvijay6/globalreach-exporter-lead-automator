@@ -7,6 +7,21 @@ const { cacheMiddleware } = require('../middleware/cache');
 // Apply authentication middleware to all routes
 router.use(authenticateUser);
 
+// Get all config (cached for 1 hour)
+// app.use(cacheMiddleware); // Disabled temporarily
+router.get('/all', async (req, res) => {
+  try {
+    const userId = req.userId || null;
+
+    // Get all configs (user-specific if userId available, otherwise global)
+    const config = await Config.getAll(userId, false);
+    res.json({ success: true, config, userId: userId || null });
+  } catch (error) {
+    console.error('[Config API] Error getting all config:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Get config value
 router.get('/:key', async (req, res) => {
   try {
@@ -35,21 +50,6 @@ router.post('/:key', async (req, res) => {
     res.json({ success: true, userId: userId || null });
   } catch (error) {
     console.error('[Config API] Error setting config:', error);
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-// Get all config (cached for 1 hour)
-// app.use(cacheMiddleware); // Disabled temporarily
-router.get('/all', async (req, res) => {
-  try {
-    const userId = req.userId || null;
-    
-    // Get all configs (user-specific if userId available, otherwise global)
-    const config = await Config.getAll(userId, false);
-    res.json({ success: true, config, userId: userId || null });
-  } catch (error) {
-    console.error('[Config API] Error getting all config:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
