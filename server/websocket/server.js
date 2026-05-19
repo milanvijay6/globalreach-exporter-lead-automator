@@ -1,6 +1,7 @@
 const WebSocket = require('ws');
 const http = require('http');
 const winston = require('winston');
+const crypto = require('crypto');
 const { handleWebSocketMessage } = require('./handlers');
 
 const logger = winston.createLogger({
@@ -27,7 +28,8 @@ function initializeWebSocketServer(server) {
     });
 
     wss.on('connection', (ws, req) => {
-      const clientId = `client_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // 🛡️ Sentinel: Use cryptographically secure random values to prevent session spoofing/hijacking
+      const clientId = `client_${Date.now()}_${crypto.randomUUID()}`;
       ws.clientId = clientId;
       ws.userId = req.headers['x-user-id'] || null;
       
