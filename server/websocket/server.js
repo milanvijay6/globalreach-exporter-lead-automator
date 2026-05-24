@@ -1,6 +1,7 @@
 const WebSocket = require('ws');
 const http = require('http');
 const winston = require('winston');
+const crypto = require('crypto');
 const { handleWebSocketMessage } = require('./handlers');
 
 const logger = winston.createLogger({
@@ -27,7 +28,9 @@ function initializeWebSocketServer(server) {
     });
 
     wss.on('connection', (ws, req) => {
-      const clientId = `client_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // 🛡️ Sentinel: Fix non-cryptographically secure PRNG for session ID generation
+      // Math.random() is predictable and can lead to session spoofing. Use crypto.randomBytes instead.
+      const clientId = `client_${Date.now()}_${crypto.randomBytes(16).toString('hex')}`;
       ws.clientId = clientId;
       ws.userId = req.headers['x-user-id'] || null;
       
