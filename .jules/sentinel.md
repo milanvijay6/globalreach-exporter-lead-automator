@@ -7,3 +7,8 @@
 1. Always use a blocking `requireAuth` middleware for sensitive routes.
 2. Sanitize `req.query` parameters to ensure they are primitives (strings/numbers) before passing to DB queries.
 3. Use `typeof` checks to reject object inputs for fields expected to be scalars.
+
+## 2024-05-24 - [Fix Insecure Randomness in WebSocket Session IDs]
+**Vulnerability:** The application used `Math.random()` to generate `clientId` in `server/websocket/server.js`.
+**Learning:** This is a known session hijacking/spoofing vulnerability as `Math.random()` is not cryptographically secure and can be predictable.
+**Prevention:** Always use `crypto.randomBytes(n).toString('hex')` or `crypto.randomUUID()` for session identifiers, tokens, and other security-sensitive randomized values.
