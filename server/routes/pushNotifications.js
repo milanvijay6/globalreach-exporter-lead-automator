@@ -23,6 +23,9 @@ router.post('/register', async (req, res) => {
     if (!token || !platform) {
       return res.status(400).json({ success: false, error: 'Token and platform are required' });
     }
+    if (typeof token !== 'string') {
+      return res.status(400).json({ success: false, error: 'Token must be a string' });
+    }
 
     const currentUserId = userId || req.userId || req.headers['x-user-id'] || null;
 
@@ -67,6 +70,12 @@ router.post('/send', async (req, res) => {
     
     if (!title || !body) {
       return res.status(400).json({ success: false, error: 'Title and body are required' });
+    }
+    if (userId && typeof userId !== 'string') {
+      return res.status(400).json({ success: false, error: 'userId must be a string' });
+    }
+    if (topic && typeof topic !== 'string') {
+      return res.status(400).json({ success: false, error: 'topic must be a string' });
     }
 
     // Get device tokens for user(s)
@@ -121,6 +130,9 @@ router.delete('/unregister', async (req, res) => {
     
     if (!token) {
       return res.status(400).json({ success: false, error: 'Token is required' });
+    }
+    if (typeof token !== 'string') {
+      return res.status(400).json({ success: false, error: 'Token must be a string' });
     }
 
     const query = new Parse.Query(DeviceToken);
