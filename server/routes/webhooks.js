@@ -22,7 +22,7 @@ router.get('/whatsapp', async (req, res) => {
     const token = req.query['hub.verify_token'];
     const challenge = req.query['hub.challenge'];
     
-    const verifyToken = await Config.get('webhookVerifyToken', 'globalreach_secret_token');
+    const verifyToken = await Config.get('webhookVerifyToken');
     
     if (mode === 'subscribe' && token === verifyToken) {
       logger.info('WhatsApp webhook verified successfully');
@@ -80,18 +80,18 @@ router.post('/whatsapp', async (req, res) => {
     const payload = req.body;
 
     // 🛡️ Sentinel: Verify WhatsApp Signature
-    const appSecret = await Config.get('whatsappAppSecret');
-    const signature = req.headers['x-hub-signature-256'];
+    const sentinelAppSecret = await Config.get('whatsappAppSecret');
+    const sentinelSignature = req.headers['x-hub-signature-256'];
 
-    if (appSecret) {
-      if (!signature) {
+    if (sentinelAppSecret) {
+      if (!sentinelSignature) {
         logger.warn('WhatsApp webhook missing signature');
         return res.sendStatus(401);
       }
 
-      const signatureHash = signature.split('sha256=')[1];
+      const signatureHash = sentinelSignature.split('sha256=')[1];
       const expectedHash = crypto
-        .createHmac('sha256', appSecret)
+        .createHmac('sha256', sentinelAppSecret)
         .update(req.rawBody || JSON.stringify(req.body))
         .digest('hex');
 
@@ -148,7 +148,7 @@ router.get('/wechat', async (req, res) => {
     const nonce = req.query.nonce;
     const echostr = req.query.echostr;
     
-    const webhookToken = await Config.get('webhookVerifyToken', 'globalreach_secret_token');
+    const webhookToken = await Config.get('webhookVerifyToken');
 
     if (!signature || !timestamp || !nonce || !echostr) {
       logger.warn('WeChat webhook verification failed: Missing parameters');
@@ -189,7 +189,7 @@ router.post('/wechat', express.text({ type: 'application/xml', limit: '10mb' }),
     const signature = req.query.signature;
     const timestamp = req.query.timestamp;
     const nonce = req.query.nonce;
-    const webhookToken = await Config.get('webhookVerifyToken', 'globalreach_secret_token');
+    const webhookToken = await Config.get('webhookVerifyToken');
 
     if (signature && timestamp && nonce) {
       const tmpStr = [webhookToken, timestamp, nonce].sort().join('');
