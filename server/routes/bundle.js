@@ -242,7 +242,12 @@ router.get('/dashboard', cacheMiddleware(30), async (req, res) => {
  */
 router.get('/lead-list', cacheMiddleware(60), async (req, res) => {
   try {
-    const { status, country, limit = 50, cursor, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+    const { limit = 50, cursor, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+
+    // Sanitize inputs to prevent NoSQL injection
+    const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+    const country = typeof req.query.country === 'string' ? req.query.country : undefined;
+
     const userId = req.userId || null;
 
     // Fetch all data in parallel
