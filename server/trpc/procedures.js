@@ -7,7 +7,9 @@ const { z } = require('zod');
  */
 function createContext(opts) {
   // Extract user ID from headers or session
-  const userId = opts.req.headers['x-user-id'] || opts.req.userId || null;
+  // WARNING: Trusting x-user-id header blindly is a vulnerability if not set by a trusted reverse proxy.
+  // Using req.userId populated by authenticateUser middleware is the secure approach.
+  const userId = opts.req.userId || null;
   const sessionToken = opts.req.headers['x-parse-session-token'] || opts.req.sessionToken || null;
 
   return {
