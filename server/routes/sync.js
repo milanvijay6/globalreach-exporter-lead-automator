@@ -21,6 +21,14 @@ const logger = winston.createLogger({
 router.get('/leads', cacheMiddleware(60), async (req, res) => {
   try {
     const { since, limit = 100, cursor } = req.query;
+
+    if (since !== undefined && typeof since !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid since parameter' });
+    }
+    if (cursor !== undefined && typeof cursor !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid cursor parameter' });
+    }
+
     const sinceTimestamp = since ? parseInt(since, 10) : 0;
     
     const query = new Parse.Query(Lead);
@@ -90,6 +98,17 @@ router.get('/leads', cacheMiddleware(60), async (req, res) => {
 router.get('/messages', cacheMiddleware(60), async (req, res) => {
   try {
     const { since, limit = 100, cursor, importerId } = req.query;
+
+    if (since !== undefined && typeof since !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid since parameter' });
+    }
+    if (cursor !== undefined && typeof cursor !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid cursor parameter' });
+    }
+    if (importerId !== undefined && typeof importerId !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid importerId parameter' });
+    }
+
     const sinceTimestamp = since ? parseInt(since, 10) : 0;
     
     const query = new Parse.Query(Message);
@@ -160,6 +179,14 @@ router.get('/messages', cacheMiddleware(60), async (req, res) => {
 router.get('/products', cacheMiddleware(300), async (req, res) => {
   try {
     const { since, limit = 100, cursor } = req.query;
+
+    if (since !== undefined && typeof since !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid since parameter' });
+    }
+    if (cursor !== undefined && typeof cursor !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid cursor parameter' });
+    }
+
     const sinceTimestamp = since ? parseInt(since, 10) : 0;
     
     const query = new Parse.Query(Product);

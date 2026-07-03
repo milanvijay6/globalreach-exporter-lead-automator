@@ -1,9 +1,4 @@
-# Sentinel Security Journal
-
-## 2024-05-22 - Unprotected Sensitive Routes & NoSQL Injection
-**Vulnerability:** The `/api/leads` endpoint was completely public (missing authentication) and susceptible to NoSQL injection via `req.query` (nested objects parsed by Express/qs).
-**Learning:** `express.urlencoded({ extended: true })` and `req.query` allow nested objects by default. Passing these directly to MongoDB/Parse queries (`query.status = req.query.status`) allows attackers to inject operators like `{ $ne: null }`. Also, non-blocking `authenticateUser` middleware does not prevent access if auth fails or is missing.
-**Prevention:**
-1. Always use a blocking `requireAuth` middleware for sensitive routes.
-2. Sanitize `req.query` parameters to ensure they are primitives (strings/numbers) before passing to DB queries.
-3. Use `typeof` checks to reject object inputs for fields expected to be scalars.
+## 2024-05-18 - 🛡️ Sentinel: Fix NoSQL Injection in sync endpoints
+**Vulnerability:** The `/leads`, `/messages`, and `/products` endpoints in `server/routes/sync.js` were vulnerable to NoSQL injection because they extracted query parameters (`since`, `cursor`, `importerId`) directly from `req.query` without verifying their types. Express parses bracket notation (e.g., `?since[$ne]=null`) into objects/arrays, which could be passed directly to the database query builder or bypass logic expecting strings.
+**Learning:** Due to how Express parses query strings by default, all input parameters intended to be strings must be strictly validated (`typeof param === 'string'`) before use, especially when those values influence database queries. Simply checking for existence (`if (param)`) is insufficient and leaves the application open to manipulation via crafted query strings.
+**Prevention:** Always implement explicit type-checking (`typeof req.query.param === 'string'`) or use a robust validation schema (like Joi or Zod) to sanitize and cast all incoming request parameters before they interact with internal logic or database queries.
