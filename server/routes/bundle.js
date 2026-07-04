@@ -243,6 +243,15 @@ router.get('/dashboard', cacheMiddleware(30), async (req, res) => {
 router.get('/lead-list', cacheMiddleware(60), async (req, res) => {
   try {
     const { status, country, limit = 50, cursor, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+
+    if (status !== undefined && typeof status !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid status parameter' });
+    }
+
+    if (country !== undefined && typeof country !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid country parameter' });
+    }
+
     const userId = req.userId || null;
 
     // Fetch all data in parallel
