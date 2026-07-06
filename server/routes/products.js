@@ -16,6 +16,24 @@ router.use(authenticateUser);
 router.get('/', cacheMiddleware(300, ['products']), async (req, res) => {
   try {
     const { category, search, tags, status, limit = 50, cursor } = req.query;
+
+    // Security: Prevent NoSQL injection via object inputs
+    if (category !== undefined && typeof category !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid category parameter' });
+    }
+    if (search !== undefined && typeof search !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid search parameter' });
+    }
+    if (status !== undefined && typeof status !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid status parameter' });
+    }
+    if (cursor !== undefined && typeof cursor !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid cursor parameter' });
+    }
+    if (tags !== undefined && typeof tags !== 'string' && !(Array.isArray(tags) && tags.every(t => typeof t === 'string'))) {
+      return res.status(400).json({ success: false, error: 'Invalid tags parameter' });
+    }
+
     const userId = req.userId || null;
     const sortField = 'createdAt';
     const sortOrder = 'desc';
@@ -237,6 +255,17 @@ router.get('/search', async (req, res) => {
   try {
     const { q, category, tags } = req.query;
     
+    // Security: Prevent NoSQL injection via object inputs
+    if (q !== undefined && typeof q !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid q parameter' });
+    }
+    if (category !== undefined && typeof category !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid category parameter' });
+    }
+    if (tags !== undefined && typeof tags !== 'string' && !(Array.isArray(tags) && tags.every(t => typeof t === 'string'))) {
+      return res.status(400).json({ success: false, error: 'Invalid tags parameter' });
+    }
+
     const query = new Parse.Query(Product);
     
     if (q) {
