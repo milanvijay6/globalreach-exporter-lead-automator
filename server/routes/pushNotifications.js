@@ -24,7 +24,11 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Token and platform are required' });
     }
 
-    const currentUserId = userId || req.userId || req.headers['x-user-id'] || null;
+    if (typeof token !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid token format' });
+    }
+
+    const currentUserId = req.userId || req.headers['x-user-id'] || userId || null;
 
     // Check if token already exists
     const query = new Parse.Query(DeviceToken);
@@ -67,6 +71,14 @@ router.post('/send', async (req, res) => {
     
     if (!title || !body) {
       return res.status(400).json({ success: false, error: 'Title and body are required' });
+    }
+
+    if (typeof userId !== 'undefined' && typeof userId !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid userId format' });
+    }
+
+    if (typeof topic !== 'undefined' && typeof topic !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid topic format' });
     }
 
     // Get device tokens for user(s)
@@ -121,6 +133,10 @@ router.delete('/unregister', async (req, res) => {
     
     if (!token) {
       return res.status(400).json({ success: false, error: 'Token is required' });
+    }
+
+    if (typeof token !== 'string') {
+      return res.status(400).json({ success: false, error: 'Invalid token format' });
     }
 
     const query = new Parse.Query(DeviceToken);
